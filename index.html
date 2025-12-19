@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Utility for Retail Assets</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a0a;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+    #documents .content-card {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .background-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.2) 0%, transparent 50%),
+                linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            animation: backgroundFloat 20s ease-in-out infinite;
+        }
+
+        @keyframes backgroundFloat {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.1) rotate(2deg); }
+        }
+
+        .main-container {
+            display: flex;
+            height: 100vh;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 
+                0 32px 64px rgba(0, 0, 0, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.5);
+        }
+
+        .header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 40px;
+            text-align: center;
+            z-index: 100;
+            overflow: hidden;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            font-weight: 800;
+            text-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            position: relative;
+            z-index: 1;
+        }
+
+        .left-pane {
+            width: 350px;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.9) 0%, rgba(248, 250, 252, 0.9) 100%);
+            backdrop-filter: blur(15px);
+            border-right: 1px solid rgba(148, 163, 184, 0.2);
+            padding: 120px 20px 20px;
+            overflow-y: auto;
+            box-shadow: 2px 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .right-pane {
+            flex: 1;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.95) 0%, rgba(241, 245, 249, 0.95) 100%);
+            backdrop-filter: blur(20px);
+            padding: 120px 30px 40px 30px;
+            overflow-y: auto;
+            max-height: calc(100vh - 80px);
+        }
+
+        .nav-button {
+            display: block;
+            width: 100%;
+            margin-bottom: 15px;
+            padding: 20px 25px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(248, 250, 252, 0.9) 100%);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(102, 126, 234, 0.2);
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #334155;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+            text-align: left;
+        }
+
+        .nav-button:hover {
+            transform: translateX(8px) translateY(-2px);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.1);
+            border-color: rgba(102, 126, 234, 0.4);
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        }
+
+        .nav-button.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+            transform: translateX(12px);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.3);
+        }
+
+        .content-section {
+            display: none;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .content-card {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 250, 252, 0.95) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 
+                0 25px 50px rgba(0, 0, 0, 0.08),
+                0 8px 16px rgba(0, 0, 0, 0.04),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .content-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            border-radius: 24px 24px 0 0;
+        }
+
+        .content-title {
+            font-size: 2.2em;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .under-preparation {
+            text-align: center;
+            padding: 60px 40px;
+            background: linear-gradient(135deg, rgba(255, 193, 7, 0.1) 0%, rgba(255, 152, 0, 0.1) 100%);
+            border-radius: 20px;
+            border: 2px dashed rgba(255, 193, 7, 0.3);
+        }
+
+        .under-preparation h3 {
+            font-size: 1.8em;
+            color: #e65100;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .under-preparation p {
+            font-size: 1.1em;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .policy-card {
+            background: rgba(102, 126, 234, 0.1);
+            padding: 20px 28px;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+            margin-top: 20px;
+        }
+
+        .policy-columns {
+            display: flex;
+            gap: 40px;
+        }
+
+        .policy-column {
+            flex: 1;
+        }
+
+        .divider {
+            width: 1px;
+            background: #d1d5db;
+            margin: 0 10px;
+        }
+
+        .policy-item {
+            margin-bottom: 12px;
+            opacity: 0;
+            transform: translateY(10px);
+            animation: fadeIn 0.6s ease forwards;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .policy-title {
+            font-weight: 600;
+            color: #334155;
+            margin-right: 8px;
+            flex: 1;
+        }
+
+        .policy-page {
+            font-weight: 400;
+            color: #6b7280;
+            white-space: nowrap;
+            min-width: 120px;
+            text-align: right;
+        }
+
+        /* Loan Checker Styles */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #10b981, #059669);
+            z-index: 1000;
+            transition: width 0.5s ease;
+        }
+
+        .step {
+            margin-bottom: 40px;
+            padding: 35px;
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            transition: all 0.4s;
+            opacity: 0.6;
+            transform: translateY(20px);
+        }
+
+        .step.active {
+            opacity: 1;
+            transform: translateY(0);
+            border-color: rgba(102, 126, 234, 0.5);
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.2);
+        }
+
+        .step-title {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+        }
+
+        .step-number {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 20px;
+            font-weight: 800;
+            font-size: 1.2em;
+        }
+
+        .form-group { margin-bottom: 30px; }
+
+        label {
+            display: block;
+            margin-bottom: 12px;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 1.1em;
+        }
+
+        select, input, textarea {
+            width: 100%;
+            padding: 18px 24px;
+            border: 2px solid rgba(102, 126, 234, 0.2);
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 500;
+            background: rgba(255, 255, 255, 0.9);
+            transition: all 0.3s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        textarea {
+            min-height: 200px;
+            resize: vertical;
+        }
+
+        select:focus, input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        select:disabled, input:disabled {
+            background: rgba(240, 240, 240, 0.8);
+            color: #666;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .section {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            padding: 30px;
+            border-radius: 20px;
+            margin: 30px 0;
+            border: 1px solid rgba(102, 126, 234, 0.2);
+            position: relative;
+        }
+
+        .section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+
+        .section-title {
+            font-size: 1.4em;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 30px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .radio-option { position: relative; cursor: pointer; }
+
+        .radio-option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .radio-option label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            padding: 12px 24px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.7);
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .radio-option label::before {
+            content: '';
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ccc;
+            border-radius: 50%;
+            background: white;
+            transition: all 0.3s;
+        }
+
+        .radio-option input:checked + label {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            border-color: #667eea;
+            box-shadow: 0 6px 16px rgba(102, 126, 234, 0.2);
+        }
+
+        .radio-option input:checked + label::before {
+            border-color: #667eea;
+            background: #667eea;
+            box-shadow: inset 0 0 0 4px white;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 40px;
+            border: none;
+            border-radius: 16px;
+            font-size: 1.2em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 30px;
+            box-shadow: 0 12px 24px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+            padding: 16px 32px;
+            font-size: 1em;
+        }
+
+        .hidden { display: none; }
+
+        .docs-section {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 250, 252, 0.95) 100%);
+            border-radius: 24px;
+            padding: 40px;
+            margin: 40px 0;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.08);
+        }
+
+        .docs-title {
+            font-size: 1.8em;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 25px;
+        }
+
+        .doc-list {
+            list-style: none;
+            padding: 0;
+            display: grid;
+            gap: 16px;
+        }
+
+        .doc-list li {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px 28px;
+            border-radius: 16px;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s;
+            font-weight: 500;
+            color: #334155;
+        }
+
+        .doc-list li::before {
+            content: '✨';
+            margin-right: 12px;
+        }
+
+        .doc-list li:hover {
+            transform: translateX(8px);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .info-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 32px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 25px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.06);
+        }
+
+        .info-item { text-align: center; }
+
+        .info-item strong {
+            display: block;
+            color: #667eea;
+            font-size: 0.95em;
+            margin-bottom: 8px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .info-item span {
+            font-size: 1.4em;
+            font-weight: 800;
+            color: #1e293b;
+        }
+
+        .highlight {
+            background: linear-gradient(135deg, rgba(255, 193, 7, 0.15) 0%, rgba(255, 152, 0, 0.15) 100%);
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border-left: 4px solid #ffc107;
+        }
+
+    .info-item span {
+            font-size: 1.4em;
+            font-weight: 800;
+            color: #1e293b;
+        }
+
+        .highlight {
+            background: linear-gradient(135deg, rgba(255, 193, 7, 0.15) 0%, rgba(255, 152, 0, 0.15) 100%);
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border-left: 4px solid #ffc107;
+        }
+
+        .btn-print {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            margin-right: 15px;
+        }
+
+        .btn-print:hover {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .action-buttons button {
+            flex: 1;
+            min-width: 200px;
+        }
+/* Smaller fonts for Loan Assistant section */
+        #documents .content-card {
+            font-size: 12px;
+        }
+
+        #documents .content-title {
+            font-size: 1.6em;
+        }
+
+        #documents .step-title {
+            font-size: 1.4em;
+        }
+
+        #documents .step-number {
+            width: 40px;
+            height: 40px;
+            font-size: 1em;
+        }
+
+        #documents label {
+            font-size: 0.95em;
+        }
+
+        #documents select,
+        #documents input,
+        #documents textarea {
+            font-size: 14px;
+            padding: 14px 20px;
+        }
+
+        #documents .btn {
+            font-size: 1em;
+            padding: 16px 32px;
+        }
+
+        #documents .section-title {
+            font-size: 1.2em;
+        }
+
+        #documents .docs-title {
+            font-size: 1.4em;
+        }
+
+        #documents .doc-list li {
+            font-size: 14px;
+            padding: 16px 22px;
+        }
+
+        #documents .info-item strong {
+            font-size: 0.85em;
+        }
+
+        #documents .info-item span {
+            font-size: 1.2em;
+        }
+
+        #documents .highlight {
+            font-size: 14px;
+        }
+    
+      @media print {
+            @page {
+                margin: 1cm;
+            }
+            
+            body {
+                background: white !important;
+            }
+            
+            .background-animation,
+            .header,
+            .left-pane,
+            .progress-bar,
+            .action-buttons,
+            .nav-button {
+                display: none !important;
+            }
+            
+            .main-container {
+                display: block !important;
+                height: auto !important;
+                box-shadow: none !important;
+                border: none !important;
+                background: white !important;
+            }
+            
+            .right-pane {
+                padding: 20px !important;
+                max-height: none !important;
+                background: white !important;
+                overflow: visible !important;
+            }
+            
+            .content-section {
+                display: none !important;
+            }
+            
+            .content-section.active {
+                display: block !important;
+            }
+            
+            #loanStep1,
+            #loanStep2,
+            #loanStep3 {
+                display: none !important;
+            }
+            
+            #loanFinalResults {
+                display: block !important;
+            }
+            
+            .step {
+                border: none !important;
+                box-shadow: none !important;
+                background: white !important;
+                opacity: 1 !important;
+            }
+            
+            .content-card {
+                box-shadow: none !important;
+                border: 2px solid #667eea !important;
+                page-break-inside: avoid;
+                background: white !important;
+            }
+            
+            .content-card::before {
+                print-color-adjust: exact;
+                -webkit-print-color-adjust: exact;
+            }
+            
+            .docs-section {
+                page-break-inside: avoid;
+                margin: 20px 0 !important;
+                background: white !important;
+                border: 1px solid #ddd !important;
+            }
+            
+            .step-title {
+                color: #2c3e50 !important;
+                border-bottom: 2px solid #667eea;
+                padding-bottom: 10px;
+                margin-bottom: 20px;
+                page-break-after: avoid;
+            }
+            
+            .step-number {
+                print-color-adjust: exact;
+                -webkit-print-color-adjust: exact;
+            }
+            
+            .info-card {
+                border: 1px solid #ddd !important;
+                page-break-inside: avoid;
+                background: white !important;
+            }
+            
+            .docs-title {
+                color: #667eea !important;
+                page-break-after: avoid;
+            }
+            
+            .doc-list {
+                page-break-inside: avoid;
+            }
+            
+            .doc-list li {
+                background: white !important;
+                border: 1px solid #e5e7eb !important;
+            }
+            
+            .highlight {
+                background: #fff9e6 !important;
+                border-left: 4px solid #ffc107 !important;
+                print-color-adjust: exact;
+                -webkit-print-color-adjust: exact;
+            }
+        }
+
+       }
+
+       }
+
+        @media (max-width: 1024px) {
+            .main-container {
+                flex-direction: column;
+            }
+            
+            .left-pane {
+                width: 100%;
+                height: auto;
+                padding: 120px 20px 20px;
+                display: flex;
+                overflow-x: auto;
+                gap: 15px;
+            }
+            
+            .nav-button {
+                min-width: 250px;
+                margin-bottom: 0;
+            }
+            
+            .right-pane {
+                padding: 20px;
+                height: calc(100vh - 200px);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .content-title {
+                font-size: 1.8em;
+            }
+            
+            .nav-button {
+                min-width: 220px;
+                font-size: 14px;
+                padding: 16px 20px;
+            }
+
+            .step { padding: 25px 20px; }
+            .radio-group { flex-direction: column; gap: 15px; }
+            .info-card { flex-direction: column; text-align: center; }
+        }
+
+        /* === EMI calculator scoped styles (added) === */
+        .emi-wrapper { font-family: 'Inter', sans-serif; }
+        .emi-card { background:#fff; border-radius:12px; padding:16px; border:1px solid rgba(102,126,234,0.08); box-shadow:0 12px 30px rgba(0,0,0,0.06); }
+        .emi-tabs { display:flex; gap:8px; margin-bottom:12px; }
+       .emi-tab-button {
+    padding: 8px 12px;
+    font-weight: 700;
+    border-radius: 8px;
+    background: transparent;
+    border: 2px solid rgba(102, 126, 234, 0.4); /* 👈 Added border */
+    color: #334155;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.emi-tab-button.active {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    box-shadow: 0 8px 20px rgba(102, 126, 234, 0.12);
+    border: 2px solid #667eea; /* 👈 Visible border when active */
+}
+
+        .emi-input { width:100%; padding:10px 12px; border-radius:8px; border:1px solid rgba(148,163,184,0.12); font-size:14px; }
+        .emi-action { padding:10px 12px; border-radius:10px; border:none; font-weight:800; cursor:pointer; background: linear-gradient(135deg,#667eea 0%, #764ba2 100%); color:white; width:100%; }
+        .emi-result-box { background:#fff; border-radius:10px; padding:10px; border:1px solid rgba(148,163,184,0.06); }
+        .emi-heading { font-size:16px; font-weight:800; margin-bottom:6px; }
+        .emi-small { font-size:13px; color:#6b7280; font-weight:600; }
+
+    </style>
+</head>
+<body>
+    <div class="background-animation"></div>
+    <div class="progress-bar" id="progressBar"></div>
+
+    <div class="header">
+        <h1>UTILITY FOR RETAIL ASSETS</h1>
+        <marquee direction="LEFT" scrollamount="10">
+                    Created by: Manikandan.V, Manager, LOS Team, COC, Coimbatore.
+            </marquee>
+    </div>
+
+    <div class="main-container">
+        <div class="left-pane">
+            <button class="nav-button active" onclick="showContent('documents', this)">
+                1. LOAN ASSISTANT
+            </button>
+            <button class="nav-button" onclick="showContent('nri', this)">
+                2. NRI LOANS CHECKLIST
+            </button>
+            <button class="nav-button" onclick="showContent('surrogate', this)">
+                3. SURROGATE CHECKLIST
+            </button>
+            <button class="nav-button" onclick="showContent('policy', this)">
+                4. IMPORTANT POLICY REFERENCES
+            </button>
+            <button class="nav-button" onclick="showContent('contacts', this)">
+                5. LOS CONTACT NUMBERS
+            </button>
+            <button class="nav-button" onclick="showContent('feedback', this)">
+                6. FEEDBACK
+            </button>
+
+            <!-- NEW EMI BUTTON (7) -->
+            <button class="nav-button" onclick="showContent('emi', this)">
+                7. EMI CALCULATOR
+            </button>
+        </div>
+
+        <div class="right-pane">
+            <!-- Section 1: Policy -->
+            <div id="policy" class="content-section">
+                <div class="content-card">
+                    <div class="content-title">
+                        <span style="font-size: 1.8em;">📋</span>
+                        Important Policy References
+                    </div>
+                    <div class="policy-card">
+                        <div class="policy-columns">
+                            <div id="leftColumn" class="policy-column"></div>
+                            <div class="divider"></div>
+                            <div id="rightColumn" class="policy-column"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 2: NRI -->
+            <div id="nri" class="content-section">
+                <div class="content-card">
+                    <div class="content-title">
+                        <span style="font-size: 1.8em;">🌍</span>
+                        NRI Loans Checklist
+                    </div>
+                    <div class="policy-card">
+                        <h3 style="font-size: 1.1em; font-weight: 700; color: #667eea; margin-bottom: 16px;">📑 DOCUMENTS REQUIRED</h3>
+                        <div id="nriList"></div>
+                        <div style="margin-top: 20px; padding-top: 10px; border-top: 1px dashed #667eea;">
+                            <h4 style="font-weight: 600; color: #334155; margin-bottom: 8px;">🔹 Common Requirements</h4>
+                            <ul style="margin: 0; padding-left: 20px; color: #6b7280;">
+                                <li style="margin-bottom: 6px;">All documents self-attested + branch official attestation (Verified Original) & OVD</li>
+                                <li>Name should match across all documents and LOS</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 3: Surrogate -->
+            <div id="surrogate" class="content-section">
+                <div class="content-card">
+                    <div class="content-title">
+                        <span style="font-size: 1.8em;">📄</span>
+                        Surrogate Checklist
+                    </div>
+                    <div class="policy-card">
+                        <h3 style="font-size: 1.1em; font-weight: 700; color: #667eea; margin-bottom: 16px;">📋 DOCUMENTS & REQUIREMENTS</h3>
+                        <div id="surrogateList"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 4: Loan Documents Checker -->
+            <div id="documents" class="content-section active">
+                <div class="content-card">
+                    <div class="content-title">
+                        <span style="font-size: 1.8em;">📑</span>
+                        LOAN ASSISTANT
+                    </div>
+                    
+                    <div id="loanCheckerApp">
+                        <div class="step active" id="loanStep1">
+                            <div class="step-title">
+                                <span class="step-number">1</span>
+                                Loan Application Details
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="loanType">🏦 Loan Type *</label>
+                                <select id="loanType" required onchange="handleLoanTypeChange()">
+                                    <option value="">Choose your loan type</option>
+                                    <option value="HOME LOAN">🏠 Home Loan</option>
+                                    <option value="LAP LOAN">🏢 LAP Loan</option>
+                                    <option value="INSTA LOAN">⚡ Insta Loan</option>
+                                    <option value="PERSONAL LOAN UNSECURED">👤 Personal Loan Unsecured</option>
+                                    <option value="VL2W">🏍️ VL2W</option>
+                                    <option value="VL4W">🚗 VL4W</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="loanAmount">💰 Loan Amount (₹) *</label>
+                                <input type="text" id="loanAmount" placeholder="Enter amount (e.g., 1000000)" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="noOfApplicants">👥 Number of Applicants *</label>
+                                <select id="noOfApplicants" required>
+                                    <option value="">Select number of applicants</option>
+                                    <option value="1">1 Applicant</option>
+                                    <option value="2">2 Applicants</option>
+                                    <option value="3">3 Applicants</option>
+                                    <option value="4">4 Applicants</option>
+                                    <option value="5">5 Applicants</option>
+                                </select>
+                            </div>
+
+                            <button class="btn" onclick="proceedToStep2()">
+                                Continue to Employment Details →
+                            </button>
+                        </div>
+
+                        <div id="loanStep2" class="step hidden"></div>
+                        <div id="loanStep3" class="step hidden"></div>
+                        <div id="loanFinalResults" class="step hidden"></div>
+                    </div>
+                </div>
+            </div>
+
+           <!-- Section 5: Contacts -->
+<div id="contacts" class="content-section">
+    <div class="content-card">
+        <div class="content-title">
+            <span style="font-size: 1.8em;">📞</span>
+            LOS Contact Numbers
+        </div>
+        
+        <div class="policy-card">
+            <div class="policy-columns">
+                <div class="policy-column">
+            <h3 style="font-size: 1.1em; font-weight: 700; color: #667eea; margin-bottom: 16px;">📱 Chief Manager</h3>
+                    <div class="policy-item">
+                        <span class="policy-title"><strong> Mrs. C.Sunitha</strong></span>
+                        <span class="policy-page">0422 - 2227 798 - Mob: 90802 17907</span>
+                    </div>
+            <h3 style="font-size: 1.1em; font-weight: 700; color: #667eea; margin-bottom: 16px;">📱 Senior Managers</h3>
+
+                    <div class="policy-item">
+                        <span class="policy-title"><strong> Mr. Nageswara Rao C</strong></span>
+                        <span class="policy-page">0422 - 2227 710 - Mob: 94939 53100</span>
+                    </div>
+                    <div class="policy-item">
+                        <span class="policy-title"><strong> Mr. Venkateswara Rao P</strong></span>
+                        <span class="policy-page">0422 - 2227 723 - Mob: 95024 26561</span>
+                    </div>
+                    <div class="policy-item">
+                        <span class="policy-title"><strong> Mr. Arivalagan</strong></span>
+                        <span class="policy-page">0422 - 4012 242 - Mob: 99521 88825</span>
+                    </div>
+            <h3 style="font-size: 1.1em; font-weight: 700; color: #667eea; margin-bottom: 16px;">📱 Managers</h3>
+                    <div class="policy-item">
+                        <span class="policy-title"><strong> Mr.Diwakar M R</strong></span>
+            <span class="policy-page">0422 - 2227 737</span>
+                    </div>
+                    <div class="policy-item">
+                        <span class="policy-title"><strong> Mrs.Poornima T</strong></span>  
+            <span class="policy-page">0422 - 2227 793</span>
+                    </div>
+                    <div class="policy-item">
+                        <span class="policy-title"><strong> Mr.Manikandan V</strong></span>
+            <span class="policy-page">0422 - 2227 729</span>
+                    </div>
+                    <div class="policy-item">
+                        <span class="policy-title"><strong> Mrs.Rajarajeshwari S</strong></span>
+            <span class="policy-page">0422 - 2227 736</span>
+                    </div>
+                    <div class="policy-item">
+                        <span class="policy-title"><strong> Mr.Praveen Kumar R</strong></span>  
+            <span class="policy-page">0422 - 2227 740</span>
+                    </div>
+                    <div class="policy-item">
+                        <span class="policy-title"><strong> Mr.Vignesh Ramkumar B</strong></span>
+            <span class="policy-page">0422 - 4012 251</span>
+                    </div>
+                    <div class="policy-item">
+                        <span class="policy-title"><strong> Mr.Raj Kumar K R</strong></span>
+            <span class="policy-page">0422 - 4012 211</span>
+                    </div>
+                </div>
+                <div class="divider"></div>
+                <div class="policy-column">
+            <h3 style="font-size: 1.1em; font-weight: 700; color: #667eea; margin-bottom: 16px;">📱 Assistant Managers</h3>
+                    <div class="policy-item">
+                        <span class="policy-title"><strong> Mr.Ramachandra G N</strong></span>
+            <span class="policy-page">0422 - 2227 727</span>
+                    </div>
+                    <div class="policy-item">
+            <span class="policy-title"><strong> Mrs.Geetha K</strong></span>
+            <span class="policy-page">0422 - 2227 725</span>
+                    </div>
+                    <div class="policy-item">
+                        <span class="policy-title"><strong> Mr.Srinivas PPDS</strong></span>
+            <span class="policy-page">0422 - 2227 737</span>
+
+                    </div>
+                    <div class="policy-item">
+                       <span class="policy-title"><strong> Mrs.Sandhya R</strong></span>
+            <span class="policy-page">0422 - 2227 718</span>
+
+                    </div>
+                    <div class="policy-item">
+                        <span class="policy-title"><strong> Ms.Shanthalakshimi M K</strong></span>
+            <span class="policy-page">0422 - 2227 720</span>
+                    </div>
+                    <div class="policy-item">
+                        <span class="policy-title"><strong> Mr.Karthick V</strong></span>
+            <span class="policy-page">0422 - 4012 211</span>
+
+                    </div>
+            <div class="policy-item">
+                        <span class="policy-title"><strong> Mr.Karthikeyan E / Mr.Vineeth Yogesh N</strong></span>
+            <span class="policy-page">0422 - 2227 719</span>
+                    </div>
+            <h3 style="font-size: 1.1em; font-weight: 700; color: #667eea; margin-bottom: 16px;">📱 Support Team</h3>
+
+                    
+                    <div class="policy-item">
+                        <span class="policy-title"><strong> Ms.Jerrin Preetchi R</strong></span>
+            <span class="policy-page">0422 - 2227 742</span>
+                    </div>
+                    <div class="policy-item">
+            <span class="policy-title"><strong> Ms.Stellamary J / Mr.Mugesh A</strong></span>    
+            <span class="policy-page">0422 - 2227 730</span>
+                    </div>
+                    <div class="policy-item">
+                        <span class="policy-title"><strong> Mr.Karthikeyan R</strong></span>
+            <span class="policy-page">0422 - 2227 709</span>
+                    </div>
+                    <div class="policy-item">
+                        <span class="policy-title"><strong> Ms.Chitra K / Vignesh Kumar M</strong></span>
+            <span class="policy-page">0422 - 2227 739</span>
+                    </div>
+                    <div class="policy-item">
+                        <span class="policy-title"><strong> Ms.Nandhini M</strong></span>
+            <span class="policy-page">0422 - 2227 729</span>
+                    </div>
+            <div class="policy-item">
+            <span class="policy-title"><strong> Ms.Swetha Gayathri S</strong></span>
+            <span class="policy-page">0422 - 2227 738</span>
+            </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+            <!-- NEW SECTION: EMI CALCULATOR -->
+            <div id="emi" class="content-section">
+                <div class="content-card emi-wrapper">
+                    <div class="content-title">
+                        <span style="font-size: 1.8em;">🧮</span>
+                        EMI & Reverse EMI Calculator
+                    </div>
+
+                    <div class="emi-card">
+                        <div class="emi-tabs" role="tablist" aria-label="EMI Tabs">
+                            <button id="emi-tab-btn" class="emi-tab-button active" onclick="emiShowTab('emi')">Standard EMI</button>
+                            <button id="reverse-emi-tab-btn" class="emi-tab-button" onclick="emiShowTab('reverse-emi')">Reverse EMI (Max Loan)</button>
+                        </div>
+
+                        <!-- EMI Tab -->
+                        <div id="emi-tab" class="emi-content">
+                            <h3 class="emi-heading">Calculate Monthly EMI</h3>
+                            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px;">
+                                <div>
+                                    <label class="emi-small" for="principal-amount">Loan Amount (P)</label>
+                                    <input id="principal-amount" type="number" value="500000" min="1" class="emi-input" />
+                                </div>
+                                <div>
+                                    <label class="emi-small" for="interest-rate">Annual Rate (R) %</label>
+                                    <input id="interest-rate" type="number" value="10" min="0.1" max="100" step="0.1" class="emi-input" />
+                                </div>
+                                <div>
+                                    <label class="emi-small" for="loan-tenure">Tenure (Years)</label>
+                                    <input id="loan-tenure" type="number" value="5" min="1" max="50" class="emi-input" />
+                                </div>
+                            </div>
+
+                            <div style="margin-top:12px;">
+                                <button class="emi-action" onclick="calculateEMI_local()">Calculate EMI</button>
+                            </div>
+
+                            <div id="emi-results" class="emi-result-box" style="margin-top:16px; display:none;">
+                                <h4 class="emi-heading" style="color:#667eea;">Calculation Summary</h4>
+                                <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; text-align:center;">
+                                    <div class="emi-result-box">
+                                        <div class="emi-small">Monthly EMI</div>
+                                        <div id="result-emi" style="font-weight:800; font-size:1.6em; margin-top:6px;">₹0</div>
+                                    </div>
+                                    <div class="emi-result-box">
+                                        <div class="emi-small">Total Interest</div>
+                                        <div id="result-total-interest" style="font-weight:700; color:#b91c1c; margin-top:6px;">₹0</div>
+                                    </div>
+                                    <div class="emi-result-box">
+                                        <div class="emi-small">Total Payment</div>
+                                        <div id="result-total-payment" style="font-weight:700; color:#1e40af; margin-top:6px;">₹0</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Reverse EMI Tab -->
+                        <div id="reverse-emi-tab" class="emi-content" style="display:none;">
+                            <h3 class="emi-heading">Reverse EMI — Max Loan from Desired EMI</h3>
+                            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px;">
+                                <div>
+                                    <label class="emi-small" for="desired-emi">Desired EMI (E)</label>
+                                    <input id="desired-emi" type="number" value="10000" min="1" class="emi-input" />
+                                </div>
+                                <div>
+                                    <label class="emi-small" for="reverse-interest-rate">Annual Rate (R) %</label>
+                                    <input id="reverse-interest-rate" type="number" value="10" min="0.1" max="100" step="0.1" class="emi-input" />
+                                </div>
+                                <div>
+                                    <label class="emi-small" for="reverse-loan-tenure">Tenure (Years)</label>
+                                    <input id="reverse-loan-tenure" type="number" value="5" min="1" max="50" class="emi-input" />
+                                </div>
+                            </div>
+
+                            <div style="margin-top:12px;">
+                                <button class="emi-action" onclick="calculateReverseEMI_local()">Calculate Max Loan</button>
+                            </div>
+
+                            <div id="reverse-emi-results" class="emi-result-box" style="margin-top:16px; display:none;">
+                                <h4 class="emi-heading" style="color:#667eea;">Maximum Loan Summary</h4>
+                                <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; text-align:center;">
+                                    <div class="emi-result-box">
+                                        <div class="emi-small">Max Loan (Principal)</div>
+                                        <div id="result-max-loan" style="font-weight:800; font-size:1.6em; margin-top:6px;">₹0</div>
+                                    </div>
+                                    <div class="emi-result-box">
+                                        <div class="emi-small">Total Payment (EMI × months)</div>
+                                        <div id="result-reverse-total-payment" style="font-weight:700; color:#1e40af; margin-top:6px;">₹0</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 6: Feedback -->
+            <div id="feedback" class="content-section">
+                <div class="content-card">
+                    <div class="content-title">
+                        <span style="font-size: 1.8em;">💬</span>
+                        Feedback & Suggestions
+                    </div>
+                    <div style="margin-bottom: 30px; padding: 20px; background: rgba(102, 126, 234, 0.1); border-radius: 16px; border-left: 4px solid #667eea;">
+                        <p style="margin-bottom: 10px; font-weight: 600; color: #667eea;" align=center>Your feedback is valuable to us! Please share your thoughts, suggestions, or report any issues.</p>
+                        <p style="font-size: 1.8em; color: #666; font-weight: 1000; line-height: 3;" align=center>Please send mail to - rpcassets@kvbmail.com</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Policy data
+        const policies = [
+            ["Caution Profile", "Page 8–9"],
+            ["Income–Ownership Matrix", "Page 19–20"],
+            ["Home Loan (HL) & Loan Against Property (LAP)", "Page 27–35"],
+            ["HL for NRI", "Page 36"],
+            ["LAP for NRI", "Page 37"],
+            ["HL Top-Up & Takeover", "Page 39–41"],
+            ["Vehicle Loan (2W & 4W)", "Page 42–45"],
+            ["No Income Proof Vehicle Loan (2W & 4W)", "Page 45–47"],
+            ["Unsecured Personal Loan (PL)", "Page 47–48"],
+            ["Insta Loan", "Page 49–50"],
+            ["Education Loan", "Page 55–63"],
+            ["PL against SGB", "Page 64–66"],
+            ["PL against LIC, KVP/NSC", "Page 66–69"],
+            ["Vehicle Make & Model Grid (Tenure & LTV)", "Page 83–89"],
+            ["Deviation Matrix", "Page 100–105"],
+            ["Surrogate", "Page 136–139"],
+        ];
+
+        const nriDocs = [
+            "PASSPORT COPY WITH LATEST 12 MONTHS TRAVEL HISTORY",
+            "VALID VISA COPY (MORE THAN 6 MONTHS VALIDITY)",
+            "COMMUNICATION ADDRESS PROOF – FOREIGN ADDRESS AND ALL NRI APPLICANTS SHOULD HAVE A PERMANENT ADDRESS PROOF WITHIN INDIA",
+            "LATEST 3 MONTHS SELF-ATTESTED PAY SLIPS",
+            "APPLICANT'S OFFICIAL EMAIL ID & EMAIL CONFIRMATION",
+            "NRE / NRO CASA ACCOUNT STATEMENT (LAST 12 MONTHS)",
+            "OVERSEAS CREDIT REPORT",
+            "PROOF FOR EMPLOYMENT & RESIDING ABROAD – AT LEAST 2 YEARS (HOME LOAN) OR 3 YEARS (LAP LOAN)",
+            "FOREIGN SALARY ACCOUNT CREDIT STATEMENT FOR LAST 12 MONTHS"
+        ];
+
+        const surrogateDocs = [
+            "ONLY FOR SELF EMPLOYED BUSINESSMAN/ PROFESSIONALS",
+            "CO APPLICANT IS MANDATORY",
+            "MINIMUM LOAN AMOUNT RS.10 LAKHS",
+            "CURRENT ACCOUNT ONLY TO BE CONSIDERED",
+            "TO CONSIDER SAVINGS, PARTNERSHIP FIRM AND PRIVATE LIMITED ACCOUNTS - E MEMO FROM CBDA IS REQUIRED",
+            "MAXIMUM OF 3 BANK ACCOUNTS CAN BE CLUBBED",
+            "MINIMUM 5 BUSINESS TRANSACTIONS PER MONTH IS REQUIRED FOR EACH ACCOUNT",
+            "TOTAL CREDIT SUMMATION SHOULD BE 2 TIMES OF LOAN AMOUNT(HOME LOAN) AND 3 TIMES LOAN AMOUNT(LAP LOAN)",
+            "BORROWERS ENJOYING CC/OD LIMIT ARE NOT ELIGIBLE",
+            "NON-BUSINESS RECEIPTS/PAYMENTS TO BE ELIMINATED",
+            "LOAN CREDITS, PROPERTY SALE CREDITS SHOULD NOT BE CONSIDERED"
+        ];
+
+        let policyIndex = 0;
+        let nriIndex = 0;
+        let surrogateIndex = 0;
+
+        function typeWriterPolicy() {
+            const leftColumn = document.getElementById("leftColumn");
+            const rightColumn = document.getElementById("rightColumn");
+            
+            if (policyIndex < policies.length) {
+                const item = document.createElement("div");
+                item.classList.add("policy-item");
+                item.innerHTML = `
+                    <span class="policy-title"><strong>${policyIndex + 1}. ${policies[policyIndex][0]}</strong></span> 
+                    <span class="policy-page">${policies[policyIndex][1]}</span>`;
+
+                if (policyIndex < 8) {
+                    leftColumn.appendChild(item);
+                } else {
+                    rightColumn.appendChild(item);
+                }
+
+                policyIndex++;
+                setTimeout(typeWriterPolicy, 300);
+            }
+        }
+
+        function typeWriterNRI() {
+            const nriList = document.getElementById("nriList");
+            if (nriIndex < nriDocs.length) {
+                const item = document.createElement("div");
+                item.classList.add("policy-item");
+                item.innerHTML = `<span class="policy-title"><strong>${nriIndex + 1}.</strong> ${nriDocs[nriIndex]}</span>`;
+                nriList.appendChild(item);
+                nriIndex++;
+                setTimeout(typeWriterNRI, 300);
+            }
+        }
+
+        function typeWriterSurrogate() {
+            const surrogateList = document.getElementById("surrogateList");
+            if (surrogateIndex < surrogateDocs.length) {
+                const item = document.createElement("div");
+                item.classList.add("policy-item");
+                item.innerHTML = `<span class="policy-title"><strong>${surrogateIndex + 1}.</strong> ${surrogateDocs[surrogateIndex]}</span>`;
+                surrogateList.appendChild(item);
+                surrogateIndex++;
+                setTimeout(typeWriterSurrogate, 300);
+            }
+        }
+    function printResults() {
+            window.print();
+        }
+
+        // Loan Checker Logic
+        let loanData = { loanType: '', loanAmount: '', noOfApplicants: 0, applicants: [], additionalIncomes: {} };
+        let loanStep = 1;
+
+        function updateLoanProgress() {
+            document.getElementById('progressBar').style.width = (loanStep / 4) * 100 + '%';
+        }
+
+        function handleLoanTypeChange() {
+            const sel = document.getElementById('noOfApplicants');
+            const type = document.getElementById('loanType').value;
+            
+            if (type === 'INSTA LOAN' || type === 'PERSONAL LOAN UNSECURED') {
+                sel.value = '1';
+                sel.disabled = true;
+            } else {
+                sel.disabled = false;
+                if (sel.value === '1') sel.value = '';
+            }
+        }
+
+        function proceedToStep2() {
+            const loanType = document.getElementById('loanType').value;
+            const loanAmount = document.getElementById('loanAmount').value;
+            const noOfApplicants = document.getElementById('noOfApplicants').value;
+
+            if (!loanType || !loanAmount || !noOfApplicants) {
+                alert('⚠️ Please fill all required fields');
+                return;
+            }
+
+            loanData.loanType = loanType;
+            loanData.loanAmount = loanAmount;
+            loanData.noOfApplicants = parseInt(noOfApplicants);
+
+            loanStep = 2;
+            updateLoanProgress();
+
+            if (loanType === 'INSTA LOAN') {
+                loanData.applicants = [{ id: 1, employmentType: 'SALARIED' }];
+                loanData.additionalIncomes = { 1: { hasAdditional: false } };
+                loanStep = 4;
+                updateLoanProgress();
+                showLoanStep('loanFinalResults');
+                displayFinalResults();
+            } else if (loanType === 'PERSONAL LOAN UNSECURED') {
+                loanData.applicants = [{ id: 1, employmentType: 'SALARIED' }];
+                loanStep = 3;
+                updateLoanProgress();
+                showLoanStep('loanStep3');
+                generateAdditionalQuestions();
+            } else {
+                showLoanStep('loanStep2');
+                generateApplicantFields();
+            }
+        }
+
+        function showLoanStep(id) {
+            ['loanStep1', 'loanStep2', 'loanStep3', 'loanFinalResults'].forEach(s => {
+                const el = document.getElementById(s);
+                if (s === id) {
+                    el.classList.remove('hidden');
+                    el.classList.add('active');
+                } else {
+                    el.classList.add('hidden');
+                    el.classList.remove('active');
+                }
+            });
+        }
+
+        function generateApplicantFields() {
+            const container = document.getElementById('loanStep2');
+            let html = `
+                <div class="step-title">
+                    <span class="step-number">2</span>
+                    Employment Classification
+                </div>
+            `;
+
+            for (let i = 1; i <= loanData.noOfApplicants; i++) {
+                html += `
+                    <div class="section">
+                        <div class="section-title">👤 Applicant ${i}</div>
+                        <div class="form-group">
+                            <label for="employment${i}">💼 Employment Type *</label>
+                            <select id="employment${i}" required>
+                                <option value="">Select employment category</option>
+                                <option value="SALARIED">💼 Salaried Employee</option>
+                                <option value="SELF EMPLOYED BUSINESSMAN">🏢 Self Employed Businessman</option>
+                            </select>
+                        </div>
+                    </div>
+                `;
+            }
+
+            html += `<button class="btn" onclick="proceedToStep3()">Analyze Document Requirements →</button>`;
+            container.innerHTML = html;
+        }
+
+        function proceedToStep3() {
+            loanData.applicants = [];
+            
+            for (let i = 1; i <= loanData.noOfApplicants; i++) {
+                const emp = document.getElementById(`employment${i}`).value;
+                if (!emp) {
+                    alert(`⚠️ Please select employment type for Applicant ${i}`);
+                    return;
+                }
+                loanData.applicants.push({ id: i, employmentType: emp });
+            }
+
+            loanStep = 3;
+            updateLoanProgress();
+            showLoanStep('loanStep3');
+            generateAdditionalQuestions();
+        }
+
+        function generateAdditionalQuestions() {
+            const container = document.getElementById('loanStep3');
+            let html = `
+                <div class="step-title">
+                    <span class="step-number">3</span>
+                    Additional Income Assessment
+                </div>
+            `;
+
+            loanData.applicants.forEach(app => {
+                const incomeQ = app.employmentType === 'SALARIED' 
+                    ? '<div class="form-group"><label>💰 Bonus Income?</label><div class="radio-group"><div class="radio-option"><input type="radio" name="bonus' + app.id + '" value="YES" id="bonus' + app.id + 'Y"><label for="bonus' + app.id + 'Y">Yes</label></div><div class="radio-option"><input type="radio" name="bonus' + app.id + '" value="NO" id="bonus' + app.id + 'N"><label for="bonus' + app.id + 'N">No</label></div></div></div>'
+                    : '<div class="form-group"><label>📈 Share of Profit?</label><div class="radio-group"><div class="radio-option"><input type="radio" name="shareProfit' + app.id + '" value="YES" id="shareProfit' + app.id + 'Y"><label for="shareProfit' + app.id + 'Y">Yes</label></div><div class="radio-option"><input type="radio" name="shareProfit' + app.id + '" value="NO" id="shareProfit' + app.id + 'N"><label for="shareProfit' + app.id + 'N">No</label></div></div></div>';
+
+                html += `
+                    <div class="section">
+                        <div class="section-title">💼 Applicant ${app.id} (${app.employmentType})</div>
+                        <div class="form-group">
+                            <label><strong>💸 Any Additional Incomes?</strong></label>
+                            <div class="radio-group">
+                                <div class="radio-option">
+                                    <input type="radio" name="additional${app.id}" value="YES" id="add${app.id}Y" onchange="toggleExtra(${app.id})">
+                                    <label for="add${app.id}Y">Yes</label>
+                                </div>
+                                <div class="radio-option">
+                                    <input type="radio" name="additional${app.id}" value="NO" id="add${app.id}N" onchange="toggleExtra(${app.id})">
+                                    <label for="add${app.id}N">No</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="extra${app.id}" class="hidden">
+                            ${incomeQ}
+                            <div class="form-group">
+                                <label>🏠 Additional Rental Income?</label>
+                                <div class="radio-group">
+                                    <div class="radio-option">
+                                        <input type="radio" name="rental${app.id}" value="YES" id="rent${app.id}Y" onchange="toggleRentalITR(${app.id})">
+                                        <label for="rent${app.id}Y">Yes</label>
+                                    </div>
+                                    <div class="radio-option">
+                                        <input type="radio" name="rental${app.id}" value="NO" id="rent${app.id}N" onchange="toggleRentalITR(${app.id})">
+                                        <label for="rent${app.id}N">No</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="rentalITR${app.id}" class="form-group hidden">
+                                <label>📋 Rental Income shown in ITR?</label>
+                                <div class="radio-group">
+                                    <div class="radio-option">
+                                        <input type="radio" name="rentalITR${app.id}" value="YES" id="rITR${app.id}Y">
+                                        <label for="rITR${app.id}Y">Yes</label>
+                                    </div>
+                                    <div class="radio-option">
+                                        <input type="radio" name="rentalITR${app.id}" value="NO" id="rITR${app.id}N">
+                                        <label for="rITR${app.id}N">No</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>🔮 Expected Rental Income?</label>
+                                <div class="radio-group">
+                                    <div class="radio-option">
+                                        <input type="radio" name="expRental${app.id}" value="YES" id="exp${app.id}Y">
+                                        <label for="exp${app.id}Y">Yes</label>
+                                    </div>
+                                    <div class="radio-option">
+                                        <input type="radio" name="expRental${app.id}" value="NO" id="exp${app.id}N">
+                                        <label for="exp${app.id}N">No</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>🌾 Agriculture Income?</label>
+                                <div class="radio-group">
+                                    <div class="radio-option">
+                                        <input type="radio" name="agri${app.id}" value="YES" id="agri${app.id}Y">
+                                        <label for="agri${app.id}Y">Yes</label>
+                                    </div>
+                                    <div class="radio-option">
+                                        <input type="radio" name="agri${app.id}" value="NO" id="agri${app.id}N">
+                                        <label for="agri${app.id}N">No</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `<button class="btn" onclick="generateFinalResults()">Generate Complete Document List →</button>`;
+            container.innerHTML = html;
+        }
+
+        function toggleExtra(id) {
+            const has = document.querySelector(`input[name="additional${id}"]:checked`)?.value === 'YES';
+            document.getElementById(`extra${id}`).classList.toggle('hidden', !has);
+        }
+
+        function toggleRentalITR(id) {
+            const has = document.querySelector(`input[name="rental${id}"]:checked`)?.value === 'YES';
+            document.getElementById(`rentalITR${id}`).classList.toggle('hidden', !has);
+        }
+
+        function generateFinalResults() {
+            loanData.additionalIncomes = {};
+            
+            for (let app of loanData.applicants) {
+                const inc = {};
+                const hasAdd = document.querySelector(`input[name="additional${app.id}"]:checked`);
+                if (!hasAdd) {
+                    alert(`⚠️ Please answer for Applicant ${app.id}`);
+                    return;
+                }
+                
+                inc.hasAdditional = hasAdd.value === 'YES';
+                
+                if (inc.hasAdditional) {
+                    if (app.employmentType === 'SALARIED') {
+                        const bonus = document.querySelector(`input[name="bonus${app.id}"]:checked`);
+                        if (!bonus) { alert(`⚠️ Please answer bonus for Applicant ${app.id}`); return; }
+                        inc.bonus = bonus.value === 'YES';
+                    } else {
+                        const sp = document.querySelector(`input[name="shareProfit${app.id}"]:checked`);
+                        if (!sp) { alert(`⚠️ Please answer share profit for Applicant ${app.id}`); return; }
+                        inc.shareProfit = sp.value === 'YES';
+                    }
+                    
+                    const rent = document.querySelector(`input[name="rental${app.id}"]:checked`);
+                    if (!rent) { alert(`⚠️ Please answer rental for Applicant ${app.id}`); return; }
+                    inc.rental = rent.value === 'YES';
+                    
+                    if (inc.rental) {
+                        const rITR = document.querySelector(`input[name="rentalITR${app.id}"]:checked`);
+                        if (!rITR) { alert(`⚠️ Please answer rental ITR for Applicant ${app.id}`); return; }
+                        inc.rentalInITR = rITR.value === 'YES';
+                    }
+                    
+                    const exp = document.querySelector(`input[name="expRental${app.id}"]:checked`);
+                    if (!exp) { alert(`⚠️ Please answer expected rental for Applicant ${app.id}`); return; }
+                    inc.expectedRental = exp.value === 'YES';
+                    
+                    const agri = document.querySelector(`input[name="agri${app.id}"]:checked`);
+                    if (!agri) { alert(`⚠️ Please answer agriculture for Applicant ${app.id}`); return; }
+                    inc.agriculture = agri.value === 'YES';
+                }
+                
+                loanData.additionalIncomes[app.id] = inc;
+            }
+
+            loanStep = 4;
+            updateLoanProgress();
+            showLoanStep('loanFinalResults');
+            displayFinalResults();
+        }
+
+        function displayFinalResults() {
+            let html = `
+                <div class="step-title">
+                    <span class="step-number">✨</span>
+                    Your Personalized Document Checklist
+                </div>
+                <div class="info-card">
+                    <div class="info-item"><strong>Loan Type</strong><span>${loanData.loanType}</span></div>
+                    <div class="info-item"><strong>Loan Amount</strong><span>₹${loanData.loanAmount}</span></div>
+                    <div class="info-item"><strong>Applicants</strong><span>${loanData.noOfApplicants}</span></div>
+                </div>
+            `;
+
+            loanData.applicants.forEach(app => {
+                html += `<div class="docs-section"><div class="docs-title">📊 Applicant ${app.id} (${app.employmentType})</div><ul class="doc-list">`;
+
+                if (app.employmentType === 'SALARIED') {
+                    if (loanData.loanType === 'INSTA LOAN') {
+                        html += '<li>Latest 12 months bank statement</li><li>Latest 3 months payslip</li><li>Latest year Form 16/26AS or Latest 2 years ITR</li><li>Insta loan sanction</li>';
+                    } else if (loanData.loanType === 'PERSONAL LOAN UNSECURED') {
+                        html += '<li>Latest 12 months bank statement</li><li>Latest 3 months payslip</li><li>Latest year Form 16/26AS or Latest 2 years ITR</li>';
+                    } else if (loanData.loanType === 'VL2W' || loanData.loanType === 'VL4W') {
+                        html += '<li>Latest 6 months bank statement</li><li>Latest 3 months payslip</li><li>Latest year Form 16/26AS or Latest 2 years ITR</li><li>Quotation/Proforma invoice</li>';
+                    } else {
+                        html += '<li>Latest 6 months bank statement</li><li>Latest 3 months payslip</li><li>Latest year Form 16/26AS or Latest 2 years ITR</li>';
+                    }
+                } else {
+                    if (loanData.loanType === 'VL2W' || loanData.loanType === 'VL4W') {
+                        html += '<li>Latest 6 months bank statement</li><li>Latest 2 years ITR</li><li>Business proof</li><li>Quotation/Proforma invoice</li>';
+                    } else {
+                        html += '<li>Latest 12 months bank statement</li><li>Latest 2 years ITR</li><li>Business proof</li>';
+                    }
+                }
+
+                html += '</ul>';
+
+                const inc = loanData.additionalIncomes[app.id];
+                if (inc && inc.hasAdditional) {
+                    let selected = [];
+                    if (app.employmentType === 'SALARIED' && inc.bonus) selected.push('💰 Bonus');
+                    if (app.employmentType === 'SELF EMPLOYED BUSINESSMAN' && inc.shareProfit) selected.push('📈 Share Profit');
+                    if (inc.rental) selected.push(`🏠 Rental ${inc.rentalInITR ? '(In ITR)' : '(Not in ITR)'}`);
+                    if (inc.expectedRental) selected.push('🔮 Expected Rental');
+                    if (inc.agriculture) selected.push('🌾 Agriculture');
+                    
+                    if (selected.length > 0) {
+                        html += `<div class="highlight"><strong>Additional Incomes:</strong> ${selected.join(' • ')}</div>`;
+                    }
+                    
+                    html += '<div style="margin-top:20px;"><strong>Additional Documents:</strong></div><ul class="doc-list">';
+                    
+                    if (app.employmentType === 'SALARIED' && inc.bonus) {
+                        html += '<li><strong>Bonus:</strong> Bonus payslip/letter for last 2 years</li><li><strong>Bonus:</strong> Bank credit statement</li>';
+                    }
+                    
+                    if (app.employmentType === 'SELF EMPLOYED BUSINESSMAN' && inc.shareProfit) {
+                        html += '<li><strong>Share Profit:</strong> Company CIBIL report</li><li><strong>Share Profit:</strong> Company latest 2 years audited ITR</li>';
+                    }
+                    
+                    if (inc.rental) {
+                        if (inc.rentalInITR) {
+                            if (app.employmentType === 'SALARIED') {
+                                html += '<li><strong>Rental (In ITR):</strong> Latest 2 years ITR</li>';
+                            }
+                            html += '<li><strong>Rental (In ITR):</strong> Manager FI report</li><li><strong>Rental (In ITR):</strong> Property tax receipt</li>';
+                        } else {
+                            if (app.employmentType === 'SELF EMPLOYED BUSINESSMAN') {
+                                html += '<li><strong>Rental (Not in ITR):</strong> E memo</li>';
+                            }
+                            html += '<li><strong>Rental (Not in ITR):</strong> Manager FI report</li><li><strong>Rental (Not in ITR):</strong> Property tax receipt</li><li><strong>Rental (Not in ITR):</strong> Rental agreement</li><li><strong>Rental (Not in ITR):</strong> Rent credit bank statement</li>';
+                        }
+                    }
+                    
+                    if (inc.expectedRental) {
+                        html += '<li><strong>Expected Rental:</strong> Valuation report</li><li><strong>Expected Rental:</strong> Property tax receipt</li>';
+                    }
+                    
+                    if (inc.agriculture) {
+                        html += '<li><strong>Agriculture:</strong> Patta</li><li><strong>Agriculture:</strong> Sahaj/Sugam ITR copy (2 years)</li>';
+                    }
+                    
+                    html += '</ul>';
+                }
+
+                html += '</div>';
+            });
+
+            html += `<div class="docs-section" style="background: linear-gradient(145deg, rgba(236, 253, 245, 0.95) 0%, rgba(255, 255, 255, 0.95) 100%);"><div class="docs-title" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">✨ Ready for Processing</div><p style="font-size: 1.1em; line-height: 1.6; margin-bottom: 15px;">Your document checklist is ready. Collect all documents and proceed with your loan application.</p><div style="background: rgba(102, 126, 234, 0.1); padding: 16px; border-radius: 12px;"><strong style="color: #667eea;">📅 Generated:</strong> ${new Date().toLocaleString('en-IN')}</div></div>`;
+
+         html += `<div class="action-buttons"><button class="btn btn-print" onclick="printResults()">🖨️ Print Document Checklist</button><button class="btn btn-secondary" onclick="resetLoanForm()">🔄 Start New Application</button></div>`;
+
+            document.getElementById('loanFinalResults').innerHTML = html;
+        }
+
+        function resetLoanForm() {
+            loanData = { loanType: '', loanAmount: '', noOfApplicants: 0, applicants: [], additionalIncomes: {} };
+            loanStep = 1;
+            updateLoanProgress();
+            document.getElementById('loanType').value = '';
+            document.getElementById('loanAmount').value = '';
+            document.getElementById('noOfApplicants').value = '';
+            document.getElementById('noOfApplicants').disabled = false;
+            showLoanStep('loanStep1');
+        }
+
+        // Navigation
+        function showContent(sectionId, buttonElement) {
+            const sections = document.querySelectorAll('.content-section');
+            sections.forEach(section => section.classList.remove('active'));
+            document.querySelectorAll('.nav-button').forEach(btn => btn.classList.remove('active'));
+            const el = document.getElementById(sectionId);
+            if (el) el.classList.add('active');
+            if (buttonElement) buttonElement.classList.add('active');
+            
+            if (sectionId === 'policy') {
+                document.getElementById("leftColumn").innerHTML = "";
+                document.getElementById("rightColumn").innerHTML = "";
+                policyIndex = 0; 
+                typeWriterPolicy();
+            } else if (sectionId === 'nri') {
+                document.getElementById("nriList").innerHTML = "";
+                nriIndex = 0;
+                typeWriterNRI();
+            } else if (sectionId === 'surrogate') {
+                document.getElementById("surrogateList").innerHTML = "";
+                surrogateIndex = 0;
+                typeWriterSurrogate();
+            } else if (sectionId === 'documents') {
+                resetLoanForm();
+            } else if (sectionId === 'emi') {
+                // initialize EMI tab when user opens EMI section
+                emiShowTab('emi');
+            }
+        }
+
+        function submitFeedback() {
+            const feedbackText = document.getElementById('feedbackText')?.value?.trim();
+            if (!feedbackText) {
+                alert('Please provide your feedback before submitting.');
+                return;
+            }
+            alert('Thank you for your feedback!');
+            if (document.getElementById('feedbackText')) document.getElementById('feedbackText').value = '';
+        }
+
+        // === EMI calculator logic (scoped names to avoid collision) ===
+        const currencyFormatter_local = new Intl.NumberFormat('en-IN', { style:'currency', currency:'INR', minimumFractionDigits:0, maximumFractionDigits:0 });
+
+        function emiShowTab(tab) {
+            document.querySelectorAll('.emi-content').forEach(c => c.style.display = 'none');
+            document.querySelectorAll('.emi-tab-button').forEach(b => b.classList.remove('active'));
+            if (tab === 'emi') {
+                document.getElementById('emi-tab').style.display = 'block';
+                document.getElementById('emi-tab-btn').classList.add('active');
+                calculateEMI_local();
+            } else {
+                document.getElementById('reverse-emi-tab').style.display = 'block';
+                document.getElementById('reverse-emi-tab-btn').classList.add('active');
+                calculateReverseEMI_local();
+            }
+        }
+
+        function calculateEMI_local() {
+            const P = parseFloat(document.getElementById('principal-amount').value);
+            const R_annual = parseFloat(document.getElementById('interest-rate').value);
+            const T_years = parseFloat(document.getElementById('loan-tenure').value);
+            const resultsDiv = document.getElementById('emi-results');
+
+            if (isNaN(P) || P <= 0 || isNaN(R_annual) || R_annual < 0 || isNaN(T_years) || T_years <= 0) {
+                resultsDiv.style.display = 'none';
+                return;
+            }
+
+            const r = R_annual / 12 / 100;
+            const n = T_years * 12;
+            let E;
+            if (R_annual === 0) {
+                E = P / n;
+            } else {
+                const powerFactor = Math.pow(1 + r, n);
+                E = P * r * (powerFactor / (powerFactor - 1));
+            }
+
+            const totalPayment = E * n;
+            const totalInterest = totalPayment - P;
+
+            document.getElementById('result-emi').textContent = currencyFormatter_local.format(E);
+            document.getElementById('result-total-interest').textContent = currencyFormatter_local.format(totalInterest);
+            document.getElementById('result-total-payment').textContent = currencyFormatter_local.format(totalPayment);
+
+            resultsDiv.style.display = 'block';
+        }
+
+        function calculateReverseEMI_local() {
+            const E = parseFloat(document.getElementById('desired-emi').value);
+            const R_annual = parseFloat(document.getElementById('reverse-interest-rate').value);
+            const T_years = parseFloat(document.getElementById('reverse-loan-tenure').value);
+            const resultsDiv = document.getElementById('reverse-emi-results');
+
+            if (isNaN(E) || E <= 0 || isNaN(R_annual) || R_annual < 0 || isNaN(T_years) || T_years <= 0) {
+                resultsDiv.style.display = 'none';
+                return;
+            }
+
+            const r = R_annual / 12 / 100;
+            const n = T_years * 12;
+            let P;
+            if (R_annual === 0) {
+                P = E * n;
+            } else {
+                const powerFactor = Math.pow(1 + r, n);
+                P = E * (powerFactor - 1) / (r * powerFactor);
+            }
+
+            const totalPayment = E * n;
+            document.getElementById('result-max-loan').textContent = currencyFormatter_local.format(P);
+            document.getElementById('result-reverse-total-payment').textContent = currencyFormatter_local.format(totalPayment);
+
+            resultsDiv.style.display = 'block';
+        }
+
+        // Initialize amount formatting and other on-load stuff
+        document.addEventListener('DOMContentLoaded', function() {
+            const input = document.getElementById('loanAmount');
+            if (input) {
+                input.addEventListener('input', e => {
+                    let val = e.target.value.replace(/[^\d]/g, '');
+                    e.target.value = val ? parseInt(val).toLocaleString('en-IN') : '';
+                });
+            }
+            
+            // Start policy animation if policy tab was active
+            resetLoanForm();
+
+            // Ensure EMI tab content is hidden except default
+            try {
+                // if EMI section exists but not active, hide reverse tab area
+                document.querySelectorAll('.emi-content').forEach(c => c.style.display = 'none');
+                if (document.getElementById('emi-tab')) document.getElementById('emi-tab').style.display = 'block';
+                if (document.getElementById('emi-tab-btn')) document.getElementById('emi-tab-btn').classList.add('active');
+            } catch(e) { /* ignore */ }
+        });
+    </script>
+</body>
+</html>
